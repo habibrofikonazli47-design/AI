@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chat GPT AI - Keren & Stylish</title>
+    <style>
+        /* Reset dan font */
+        * {
+            box-sizing: border-box;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        /* Container utama */
+        .chat-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            width: 400px;
+            max-width: 90vw;
+            height: 600px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .chat-header {
+            padding: 20px;
+            font-size: 1.5em;
+            font-weight: 600;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            letter-spacing: 2px;
+            color: #ffd700;
+            user-select: none;
+        }
+
+        /* Area chat */
+        #chatbox {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scroll-behavior: smooth;
+        }
+
+        /* Gaya pesan */
+        .message {
+            max-width: 75%;
+            padding: 15px;
+            border-radius: 20px;
+            line-height: 1.4;
+            font-size: 1em;
+            word-wrap: break-word;
+            position: relative;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            animation: fadeIn 0.3s ease forwards;
+        }
+        .user {
+            align-self: flex-end;
+            background: #ffd700;
+            color: #332b00;
+            border-bottom-right-radius: 4px;
+        }
+        .bot {
+            align-self: flex-start;
+            background: #4a44f1;
+            color: #fff;
+            border-bottom-left-radius: 4px;
+        }
+
+        /* Form input */
+        #inputForm {
+            display: flex;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.15);
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+        #userInput {
+            flex-grow: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            outline: none;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            transition: background 0.3s;
+        }
+        #userInput::placeholder {
+            color: #999;
+        }
+        #userInput:focus {
+            background: #fff;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
+        }
+        #sendBtn {
+            margin-left: 15px;
+            background: #ffd700;
+            border: none;
+            color: #332b00;
+            font-weight: 700;
+            font-size: 16px;
+            padding: 0 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        #sendBtn:hover {
+            background: #ffea00;
+        }
+        #sendBtn:disabled {
+            background: #e0c939;
+            cursor: not-allowed;
+        }
+
+        /* Scrollbar chat */
+        #chatbox::-webkit-scrollbar {
+            width: 8px;
+        }
+        #chatbox::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #chatbox::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.6);
+            border-radius: 10px;
+        }
+
+        /* Animasi fadeIn */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">VIAGRAMC AI</div>
+    <div id="chatbox"></div>
+    <form id="inputForm">
+        <input type="text" id="userInput" autocomplete="off" placeholder="Ketik pesan kamu..." required />
+        <button type="submit" id="sendBtn">Kirim</button>
+    </form>
+</div>
+
+<script>
+    const chatbox = document.getElementById('chatbox');
+    const inputForm = document.getElementById('inputForm');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    const OPENAI_API_KEY = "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"; // <-- Ganti dengan API key OpenAI kamu
+
+    function appendMessage(sender, text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.classList.add('message', sender);
+        msgDiv.textContent = text;
+        chatbox.appendChild(msgDiv);
+        chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    function removeLastBotMessage() {
+        const msgs = chatbox.querySelectorAll('.bot');
+        if (msgs.length > 0) {
+            chatbox.removeChild(msgs[msgs.length - 1]);
+        }
+    }
+
+    async function sendMessage(message) {
+        appendMessage('user', message);
+        userInput.value = "";
+        userInput.disabled = true;
+        sendBtn.disabled = true;
+
+        appendMessage('bot', "Sedang mengetik...");
+
+        try {
+            const response = await fetch('https://api.openai.com/v1/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + OPENAI_API_KEY
+                },
+                body: JSON.stringify({
+                    model: "text-davinci-003",
+                    prompt: message,
+                    max_tokens: 150,
+                    temperature: 0.7,
+                    n: 1,
+                    stop: null,
+                })
+            });
+
+            const data = await response.json();
+            removeLastBotMessage();
+
+            if (data.choices && data.choices.length > 0) {
+                appendMessage('bot', data.choices[0].text.trim());
+            } else {
+                appendMessage('bot', "Maaf, saya tidak mengerti.");
+            }
+        } catch (error) {
+            removeLastBotMessage();
+            appendMessage('bot', "Error: Tidak dapat menghubungi server.");
+            console.error(error);
+        } finally {
+            userInput.disabled = false;
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+    }
+
+    inputForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const message = userInput.value.trim();
+        if (message) {
+            sendMessage(message);
+        }
+    });
+
+    // Fokus ke input saat loading
+    userInput.focus();
+</script>
+
+</body>
+</html>
